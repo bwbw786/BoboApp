@@ -211,7 +211,7 @@ async def execute_code(request: CodeExecutionRequest):
         
         # Create temporary file
         with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as temp_file:
-            temp_file.write(request.code)
+            temp_file.write(clean_code)
             temp_file_path = temp_file.name
         
         try:
