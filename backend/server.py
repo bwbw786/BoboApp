@@ -192,10 +192,17 @@ async def execute_code(request: CodeExecutionRequest):
         if request.language != "python":
             raise HTTPException(status_code=400, detail="Currently only Python execution is supported")
         
+        # Clean code from markdown formatting
+        clean_code = request.code
+        if clean_code.startswith("```python"):
+            clean_code = clean_code.replace("```python", "").replace("```", "").strip()
+        elif clean_code.startswith("```"):
+            clean_code = clean_code.replace("```", "").strip()
+        
         # Validate code for security (basic checks)
         dangerous_imports = ['os', 'subprocess', 'sys', 'shutil', 'socket', 'urllib', 'requests']
         for dangerous in dangerous_imports:
-            if f"import {dangerous}" in request.code or f"from {dangerous}" in request.code:
+            if f"import {dangerous}" in clean_code or f"from {dangerous}" in clean_code:
                 return {
                     "success": False,
                     "output": "",
